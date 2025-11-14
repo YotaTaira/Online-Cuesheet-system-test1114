@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>キューシート情報入力システム</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        
+        /* 入力フィールドの背景色を明確に区別 */
+        input:not([type="checkbox"]):not([type="radio"]),
+        textarea,
+        select {
+            background-color: #ffffff;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        input:not([type="checkbox"]):not([type="radio"]):focus,
+        textarea:focus,
+        select:focus {
+            background-color: #fffbeb;
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        input:disabled,
+        textarea:disabled,
+        select:disabled {
+            background-color: #f1f5f9;
+            cursor: not-allowed;
+        }
+        
+        /* タブのアニメーション */
+        .tab-content {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* スクロールバーのスタイリング */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* プログレスバー */
+        .progress-step {
+            transition: all 0.3s ease;
+        }
+        
+        .progress-step.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .progress-step.completed {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        /* カードホバーエフェクト */
+        .info-card {
+            transition: all 0.2s ease;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-50 min-h-screen">
+    <!-- ヘッダー -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-file-video text-3xl text-blue-600"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">Next Online CUE シート情報入力システム（NOQS(仮)）</h1>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="px-4 py-2 text-gray-600 hover:text-gray-800 transition">
+                        <i class="fas fa-question-circle mr-2"></i>ヘルプ
+                    </button>
+                    <button class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                        <i class="fas fa-save mr-2"></i>下書き保存
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- プログレスバー -->
+    <div class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between text-sm">
+                <div class="progress-step flex items-center px-4 py-2 rounded-lg bg-gray-100 cursor-pointer" data-step="0">
+                    <span class="font-semibold">1. 基本情報</span>
+                </div>
+                <div class="flex-1 h-1 bg-gray-200 mx-2"></div>
+                <div class="progress-step flex items-center px-4 py-2 rounded-lg bg-gray-100 cursor-pointer" data-step="1">
+                    <span class="font-semibold">2. 担当者</span>
+                </div>
+                <div class="flex-1 h-1 bg-gray-200 mx-2"></div>
+                <div class="progress-step flex items-center px-4 py-2 rounded-lg bg-gray-100 cursor-pointer" data-step="2">
+                    <span class="font-semibold">3. その他</span>
+                </div>
+                <div class="flex-1 h-1 bg-gray-200 mx-2"></div>
+                <div class="progress-step flex items-center px-4 py-2 rounded-lg bg-gray-100 cursor-pointer" data-step="3">
+                    <span class="font-semibold">4. リール</span>
+                </div>
+                <div class="flex-1 h-1 bg-gray-200 mx-2"></div>
+                <div class="progress-step flex items-center px-4 py-2 rounded-lg bg-gray-100 cursor-pointer" data-step="4">
+                    <span class="font-semibold">5. ブロック</span>
+                </div>
+                <div class="flex-1 h-1 bg-gray-200 mx-2"></div>
+                <div class="progress-step flex items-center px-4 py-2 rounded-lg bg-gray-100 cursor-pointer" data-step="5">
+                    <span class="font-semibold">6. プレビュー</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- メインコンテンツ -->
+    <main class="container mx-auto px-4 py-8">
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <!-- タブナビゲーション -->
+            <div class="border-b border-gray-200 bg-gray-50">
+                <nav class="flex overflow-x-auto">
+                    <button class="tab-button px-6 py-4 text-sm font-medium border-b-2 border-blue-600 text-blue-600 whitespace-nowrap" data-tab="basic">
+                        <i class="fas fa-info-circle mr-2"></i>基本情報
+                    </button>
+                    <button class="tab-button px-6 py-4 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 transition whitespace-nowrap" data-tab="staff">
+                        <i class="fas fa-users mr-2"></i>担当者情報
+                    </button>
+                    <button class="tab-button px-6 py-4 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 transition whitespace-nowrap" data-tab="other">
+                        <i class="fas fa-list-ul mr-2"></i>その他情報
+                    </button>
+                    <button class="tab-button px-6 py-4 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 transition whitespace-nowrap" data-tab="reel">
+                        <i class="fas fa-film mr-2"></i>リール情報
+                    </button>
+                    <button class="tab-button px-6 py-4 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 transition whitespace-nowrap" data-tab="block">
+                        <i class="fas fa-th-large mr-2"></i>ブロック情報
+                    </button>
+                    <button class="tab-button px-6 py-4 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 transition whitespace-nowrap" data-tab="preview">
+                        <i class="fas fa-eye mr-2"></i>プレビュー
+                    </button>
+                </nav>
+            </div>
+
+            <!-- タブコンテンツ -->
+            <div class="p-8">
+                <!-- 基本情報タブ -->
+                <div id="tab-basic" class="tab-content">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">基本情報</h2>
+                        <p class="text-gray-600">番組の基本的な情報を入力してください</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- 放送日時（固定値） -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg lg:col-span-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-calendar text-blue-600 mr-2"></i>放送日時
+                            </label>
+                            <input type="text" id="broadcast-datetime" class="w-full px-4 py-3 rounded-lg" value="2025/06/01 05:00～06:00" readonly disabled>
+                        </div>
+
+                        <!-- マルチブロック（固定値） -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-th text-blue-600 mr-2"></i>マルチブロック
+                            </label>
+                            <input type="text" id="multi-block" class="w-full px-4 py-3 rounded-lg" value="-" readonly disabled>
+                        </div>
+
+                        <!-- サブコード（ケースNo.）（固定値） -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-code text-blue-600 mr-2"></i>サブコード（ケースNo.）
+                            </label>
+                            <input type="text" id="sub-code" class="w-full px-4 py-3 rounded-lg" value="00" readonly disabled>
+                        </div>
+
+                        <!-- 番組タイトル（固定値） -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg lg:col-span-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-tv text-blue-600 mr-2"></i>番組タイトル
+                            </label>
+                            <input type="text" id="program-name" class="w-full px-4 py-3 rounded-lg" value="ドッキリGP" readonly disabled>
+                        </div>
+
+                        <!-- サブタイトル（フリー入力） -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg lg:col-span-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-heading text-blue-600 mr-2"></i>サブタイトル
+                            </label>
+                            <input type="text" id="sub-title" class="w-full px-4 py-3 rounded-lg" placeholder="サブタイトルを入力してください">
+                        </div>
+
+                        <!-- 放送回・話数（フリー入力） -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-hashtag text-blue-600 mr-2"></i>放送回・話数
+                            </label>
+                            <input type="text" id="episode-number" class="w-full px-4 py-3 rounded-lg" placeholder="例: 第1回">
+                        </div>
+
+                        <!-- 番組素材コード（固定値） -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-barcode text-blue-600 mr-2"></i>番組素材コード
+                            </label>
+                            <input type="text" id="material-code" class="w-full px-4 py-3 rounded-lg" value="A00000000002" readonly disabled>
+                        </div>
+
+                        <!-- フォーマット番号（固定値） -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-file-code text-blue-600 mr-2"></i>フォーマット番号
+                            </label>
+                            <input type="text" id="format-number" class="w-full px-4 py-3 rounded-lg" value="00101" readonly disabled>
+                        </div>
+
+                        <!-- 本編尺 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-stopwatch text-blue-600 mr-2"></i>本編尺（秒）
+                                <span class="text-red-500 ml-1">*</span>
+                            </label>
+                            <input type="number" id="main-duration" class="w-full px-4 py-3 rounded-lg" placeholder="3600" required>
+                        </div>
+
+                        <!-- 総尺 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-hourglass text-blue-600 mr-2"></i>総尺（秒）
+                                <span class="text-red-500 ml-1">*</span>
+                            </label>
+                            <input type="number" id="total-duration" class="w-full px-4 py-3 rounded-lg" placeholder="3900" required>
+                        </div>
+                    </div>
+
+                    <!-- 備考 -->
+                    <div class="mt-6 info-card bg-gray-50 p-6 rounded-lg">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-comment text-blue-600 mr-2"></i>備考
+                        </label>
+                        <textarea id="basic-notes" rows="4" class="w-full px-4 py-3 rounded-lg" placeholder="その他特記事項があれば入力してください"></textarea>
+                    </div>
+
+                    <!-- ナビゲーションボタン -->
+                    <div class="flex justify-end mt-8 space-x-4">
+                        <button class="next-button px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition shadow-md">
+                            次へ <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 担当者情報タブ -->
+                <div id="tab-staff" class="tab-content hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">担当者情報</h2>
+                        <p class="text-gray-600">各担当者の情報を入力してください</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- プロデューサー氏名 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-user-tie text-blue-600 mr-2"></i>プロデューサー氏名
+                            </label>
+                            <input type="text" id="producer-name" class="w-full px-4 py-3 rounded-lg" placeholder="氏名を入力">
+                        </div>
+
+                        <!-- プロデューサー電話番号 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-phone text-blue-600 mr-2"></i>プロデューサー電話番号
+                            </label>
+                            <input type="tel" id="producer-phone" class="w-full px-4 py-3 rounded-lg" placeholder="03-1234-5678">
+                        </div>
+
+                        <!-- ディレクター氏名 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-user text-blue-600 mr-2"></i>ディレクター氏名
+                            </label>
+                            <input type="text" id="director-name" class="w-full px-4 py-3 rounded-lg" placeholder="氏名を入力">
+                        </div>
+
+                        <!-- ディレクター電話番号 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-phone text-blue-600 mr-2"></i>ディレクター電話番号
+                            </label>
+                            <input type="tel" id="director-phone" class="w-full px-4 py-3 rounded-lg" placeholder="03-1234-5678">
+                        </div>
+
+                        <!-- アシスタントディレクター氏名 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-user text-blue-600 mr-2"></i>アシスタントディレクター氏名
+                            </label>
+                            <input type="text" id="ad-name" class="w-full px-4 py-3 rounded-lg" placeholder="氏名を入力">
+                        </div>
+
+                        <!-- アシスタントディレクター電話番号 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-phone text-blue-600 mr-2"></i>アシスタントディレクター電話番号
+                            </label>
+                            <input type="tel" id="ad-phone" class="w-full px-4 py-3 rounded-lg" placeholder="03-1234-5678">
+                        </div>
+
+                        <!-- 編集担当者氏名 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-cut text-blue-600 mr-2"></i>編集担当者氏名
+                            </label>
+                            <input type="text" id="editor-name" class="w-full px-4 py-3 rounded-lg" placeholder="氏名を入力">
+                        </div>
+
+                        <!-- 編集担当者電話番号 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-phone text-blue-600 mr-2"></i>編集担当者電話番号
+                            </label>
+                            <input type="tel" id="editor-phone" class="w-full px-4 py-3 rounded-lg" placeholder="03-1234-5678">
+                        </div>
+
+                        <!-- 制作会社名 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg lg:col-span-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-building text-blue-600 mr-2"></i>制作会社名
+                            </label>
+                            <input type="text" id="production-company" class="w-full px-4 py-3 rounded-lg" placeholder="制作会社名を入力">
+                        </div>
+                    </div>
+
+                    <!-- ナビゲーションボタン -->
+                    <div class="flex justify-between mt-8">
+                        <button class="prev-button px-8 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition">
+                            <i class="fas fa-arrow-left mr-2"></i>前へ
+                        </button>
+                        <button class="next-button px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition shadow-md">
+                            次へ <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- その他情報タブ -->
+                <div id="tab-other" class="tab-content hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">その他情報</h2>
+                        <p class="text-gray-600">納品予定日時やその他の情報を入力してください</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- キューシート納品予定日時 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-calendar-check text-blue-600 mr-2"></i>キューシート納品予定日時
+                                <span class="text-xs text-gray-500 ml-2">(過去日入力不可)</span>
+                            </label>
+                            <input type="datetime-local" id="cuesheet-delivery" class="w-full px-4 py-3 rounded-lg">
+                        </div>
+
+                        <!-- 素材納品予定日時 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-calendar-check text-blue-600 mr-2"></i>素材納品予定日時
+                                <span class="text-xs text-gray-500 ml-2">(過去日入力不可)</span>
+                            </label>
+                            <input type="datetime-local" id="material-delivery" class="w-full px-4 py-3 rounded-lg">
+                        </div>
+
+                        <!-- アスペクト比（固定値） -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-expand text-blue-600 mr-2"></i>アスペクト比
+                            </label>
+                            <input type="text" id="aspect-ratio" class="w-full px-4 py-3 rounded-lg" value="16:9" readonly disabled>
+                        </div>
+
+                        <!-- フレームレート -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-video text-blue-600 mr-2"></i>フレームレート
+                            </label>
+                            <select id="frame-rate" class="w-full px-4 py-3 rounded-lg">
+                                <option value="59.94" selected>59.94 fps</option>
+                                <option value="29.97">29.97 fps</option>
+                                <option value="25">25 fps</option>
+                                <option value="23.98">23.98 fps</option>
+                                <option value="60">60 fps</option>
+                            </select>
+                        </div>
+
+                        <!-- 音声チャンネル -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-volume-up text-blue-600 mr-2"></i>音声チャンネル
+                            </label>
+                            <select id="audio-channel" class="w-full px-4 py-3 rounded-lg">
+                                <option value="stereo" selected>ステレオ</option>
+                                <option value="mono">モノラル</option>
+                                <option value="5.1">5.1ch</option>
+                            </select>
+                        </div>
+
+                        <!-- ビデオフォーマット（固定値） -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-file-video text-blue-600 mr-2"></i>ビデオフォーマット
+                            </label>
+                            <input type="text" id="video-format" class="w-full px-4 py-3 rounded-lg" value="HD" readonly disabled>
+                        </div>
+                        <!-- 字幕放送 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-closed-captioning text-blue-600 mr-2"></i>字幕放送
+                            </label>
+                            <select id="subtitle-broadcast" class="w-full px-4 py-3 rounded-lg">
+                                <option value="有り" selected>有り</option>
+                                <option value="無し">無し</option>
+                            </select>
+                        </div>
+
+                        <!-- データ放送連動 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-signal text-blue-600 mr-2"></i>データ放送連動
+                            </label>
+                            <select id="data-broadcast" class="w-full px-4 py-3 rounded-lg">
+                                <option value="有り" selected>有り</option>
+                                <option value="無し">無し</option>
+                            </select>
+                        </div>
+
+                        <!-- 解説放送 -->
+                        <div class="info-card bg-gray-50 p-6 rounded-lg">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-audio-description text-blue-600 mr-2"></i>解説放送
+                            </label>
+                            <select id="description-broadcast" class="w-full px-4 py-3 rounded-lg">
+                                <option value="有り">有り</option>
+                                <option value="無し" selected>無し</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 特記事項 -->
+                    <div class="mt-6 info-card bg-gray-50 p-6 rounded-lg">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-sticky-note text-blue-600 mr-2"></i>特記事項
+                        </label>
+                        <textarea id="other-notes" rows="4" class="w-full px-4 py-3 rounded-lg" placeholder="特記事項があれば入力してください"></textarea>
+                    </div>
+
+                    <!-- ナビゲーションボタン -->
+                    <div class="flex justify-between mt-8">
+                        <button class="prev-button px-8 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition">
+                            <i class="fas fa-arrow-left mr-2"></i>前へ
+                        </button>
+                        <button class="next-button px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition shadow-md">
+                            次へ <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- リール情報タブ -->
+                <div id="tab-reel" class="tab-content hidden">
+                    <div class="mb-6 flex justify-between items-center">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800 mb-2">リール情報</h2>
+                            <p class="text-gray-600">素材ファイルのリール情報を入力してください</p>
+                        </div>
+                        <button id="add-reel" class="px-6 py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition shadow-md">
+                            <i class="fas fa-plus mr-2"></i>リール追加
+                        </button>
+                    </div>
+
+                    <!-- リール情報テーブル -->
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                        <!-- テーブルヘッダー -->
+                        <div class="bg-gradient-to-r from-teal-600 to-cyan-600 text-white">
+                            <div class="grid grid-cols-12 gap-2 px-4 py-3 font-semibold text-sm">
+                                <div class="col-span-1 text-center">No</div>
+                                <div class="col-span-2">メディア番号(元)</div>
+                                <div class="col-span-2">メディア番号(枝)</div>
+                                <div class="col-span-2">素材ID</div>
+                                <div class="col-span-1">SOM</div>
+                                <div class="col-span-2">ラウドネス規格(L/oh)</div>
+                                <div class="col-span-1">ラウドネス規格(J/oh)</div>
+                                <div class="col-span-1 text-center">操作</div>
+                            </div>
+                        </div>
+
+                        <!-- テーブルボディ -->
+                        <div id="reel-table-body">
+                            <!-- デフォルトで1行表示 -->
+                            <div class="reel-row grid grid-cols-12 gap-2 px-4 py-3 border-b border-gray-200 hover:bg-teal-50 transition items-center" data-reel-no="1">
+                                <div class="col-span-1 text-center font-semibold text-gray-600">1</div>
+                                <div class="col-span-2">
+                                    <div class="flex gap-1">
+                                        <input type="text" value="XSD" class="w-16 px-2 py-2 rounded border-2 border-gray-300 text-sm text-center" placeholder="XSD">
+                                        <span class="self-center">-</span>
+                                        <input type="text" value="0001" class="w-16 px-2 py-2 rounded border-2 border-gray-300 text-sm text-center" placeholder="0001">
+                                    </div>
+                                </div>
+                                <div class="col-span-2">
+                                    <div class="flex gap-1">
+                                        <input type="text" value="XSD" class="w-16 px-2 py-2 rounded border-2 border-gray-300 text-sm text-center" placeholder="XSD">
+                                        <span class="self-center">-</span>
+                                        <input type="text" value="0002" class="w-16 px-2 py-2 rounded border-2 border-gray-300 text-sm text-center" placeholder="0002">
+                                    </div>
+                                </div>
+                                <div class="col-span-2">
+                                    <select class="w-full px-2 py-2 rounded border-2 border-gray-300 text-sm">
+                                        <option value="元" selected>元</option>
+                                        <option value="枝">枝</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-1">
+                                    <input type="text" value="01500000" class="w-full px-2 py-2 rounded border-2 border-teal-300 focus:border-teal-500 text-sm text-center font-mono" placeholder="01500000">
+                                </div>
+                                <div class="col-span-2">
+                                    <div class="flex gap-1 items-center">
+                                        <input type="number" step="0.1" value="24.0" class="flex-1 px-2 py-2 rounded border-2 border-teal-300 focus:border-teal-500 text-sm" placeholder="24.0">
+                                        <span class="text-xs text-gray-600">LUFS</span>
+                                    </div>
+                                </div>
+                                <div class="col-span-1">
+                                    <div class="flex gap-1 items-center">
+                                        <input type="number" step="0.1" value="-26.0" class="flex-1 px-2 py-2 rounded border-2 border-teal-300 focus:border-teal-500 text-sm" placeholder="-26.0">
+                                        <span class="text-xs text-gray-600">LUFS</span>
+                                    </div>
+                                </div>
+                                <div class="col-span-1 text-center">
+                                    <button class="delete-reel-row text-red-600 hover:text-red-800 text-sm" title="削除">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 備考欄 -->
+                    <div class="mt-6 bg-gray-50 rounded-lg p-4 border-2 border-gray-200">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-comment text-teal-600 mr-2"></i>備考
+                        </label>
+                        <textarea id="reel-notes" rows="3" class="w-full px-4 py-3 rounded-lg border-2 border-gray-300" placeholder="リールに関する備考を入力してください"></textarea>
+                    </div>
+
+                    <!-- ナビゲーションボタン -->
+                    <div class="flex justify-between mt-8">
+                        <button class="prev-button px-8 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition">
+                            <i class="fas fa-arrow-left mr-2"></i>前へ
+                        </button>
+                        <button class="next-button px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition shadow-md">
+                            次へ <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ブロック情報タブ -->
+                <div id="tab-block" class="tab-content hidden">
+                    <div class="mb-6 flex justify-between items-center">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800 mb-2">ブロック情報</h2>
+                            <p class="text-gray-600">各ブロックの開始時刻（時:分:秒）と尺長（分:秒）を入力してください</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <button id="add-block-row" class="px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-lg font-semibold hover:from-blue-600 hover:to-indigo-700 transition shadow-md">
+                                <i class="fas fa-plus mr-2"></i>ブロック追加
+                            </button>
+                            <button id="calculate-total" class="px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg font-semibold hover:from-green-600 hover:to-emerald-700 transition shadow-md">
+                                <i class="fas fa-calculator mr-2"></i>トータル尺計算
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- トータル尺表示 -->
+                    <div class="mb-6 bg-gradient-to-r from-teal-400 to-cyan-500 rounded-lg p-4 flex items-center justify-between shadow-lg">
+                        <span class="text-white font-bold text-lg">トータル尺長:</span>
+                        <span class="text-white font-bold text-3xl font-mono" id="total-duration-display">00:00:00</span>
+                    </div>
+
+                    <!-- ブロック情報テーブル -->
+                    <div class="bg-white rounded-lg shadow-md overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+                                    <th class="px-4 py-3 text-center font-bold border-r border-white/20 w-16">#</th>
+                                    <th class="px-4 py-3 text-left font-bold border-r border-white/20 w-48">ブロック種別</th>
+                                    <th class="px-4 py-3 text-center font-bold border-r border-white/20 w-40">開始時刻 (HH:MM:SS)</th>
+                                    <th class="px-4 py-3 text-center font-bold border-r border-white/20 w-40">尺長 (MM:SS)</th>
+                                    <th class="px-4 py-3 text-center font-bold border-r border-white/20 w-32">収録/生</th>
+                                    <th class="px-4 py-3 text-center font-bold w-20">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="block-table-body">
+                            <!-- 行はJavaScriptで動的に生成されます -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 操作ボタンと入力ガイド -->
+                    <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <!-- 操作ボタン群 -->
+                        <div class="bg-white rounded-lg shadow-md p-6 border-2 border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                                <i class="fas fa-tools text-blue-600 mr-2"></i>操作メニュー
+                            </h3>
+                            <div class="space-y-3">
+                                <button id="time-check" class="w-full px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg font-semibold hover:from-green-600 hover:to-emerald-700 transition shadow-md flex items-center justify-center">
+                                    <i class="fas fa-check-circle mr-2"></i>時刻計算チェック
+                                </button>
+                                <button id="super-input" class="w-full px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-600 text-white rounded-lg font-semibold hover:from-purple-600 hover:to-pink-700 transition shadow-md flex items-center justify-center">
+                                    <i class="fas fa-text-width mr-2"></i>汎用スーパー入力
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 入力ガイド -->
+                        <div class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg shadow-lg p-6">
+                            <div class="text-white">
+                                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                    <i class="fas fa-info-circle mr-2"></i>入力ガイド
+                                </h3>
+                                <ul class="text-sm space-y-2 opacity-90">
+                                    <li>• 開始時刻は MM:SS 形式で入力（例: 1:30 → 1分30秒）</li>
+                                    <li>• 「:」は自動補完されます（130 → 01:30）</li>
+                                    <li>• R(秒)入力で次行の開始時刻が自動計算されます</li>
+                                    <li>• ブロック追加で新しい行を追加できます</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- チェック結果表示エリア -->
+                    <div id="check-result" class="mt-4 hidden">
+                        <!-- チェック結果がここに表示されます -->
+                    </div>
+
+                    <!-- ナビゲーションボタン -->
+                    <div class="flex justify-between mt-8">
+                        <button class="prev-button px-8 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition">
+                            <i class="fas fa-arrow-left mr-2"></i>前へ
+                        </button>
+                        <button class="next-button px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition shadow-md">
+                            次へ <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- プレビュータブ -->
+                <div id="tab-preview" class="tab-content hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">入力内容のプレビュー</h2>
+                        <p class="text-gray-600">入力した内容を確認してください</p>
+                    </div>
+
+                    <!-- キューシートダミー表示 -->
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="number" placeholder="1200" class="w-full px-3 py-2 rounded border-2 border-blue-300 focus:border-blue-500 text-sm font-semibold" min="0">
+                                </div>
+                                <div class="col-span-2">
+                                    <select class="w-full px-3 py-2 rounded border-2 border-gray-300 text-sm">
+                                        <option value="収録" selected>収録</option>
+                                        <option value="生">生</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-1 text-center">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm" title="詳細">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 本編2 -->
+                            <div class="grid grid-cols-12 gap-2 px-4 py-3 border-b border-gray-200 hover:bg-blue-50 transition items-center">
+                                <div class="col-span-1 text-center font-semibold text-gray-600">3</div>
+                                <div class="col-span-2">
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">
+                                        <i class="fas fa-film mr-1"></i>本編2
+                                    </span>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="text" value="000020" class="w-full px-3 py-2 rounded border-2 border-gray-200 bg-gray-50 text-sm" readonly>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="time" value="00:00" step="1" class="w-full px-3 py-2 rounded border-2 border-gray-300 text-sm">
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="number" placeholder="90" class="w-full px-3 py-2 rounded border-2 border-blue-300 focus:border-blue-500 text-sm font-semibold" min="0">
+                                </div>
+                                <div class="col-span-2">
+                                    <select class="w-full px-3 py-2 rounded border-2 border-gray-300 text-sm">
+                                        <option value="収録" selected>収録</option>
+                                        <option value="生">生</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-1 text-center">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm" title="詳細">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- CM01PT -->
+                            <div class="grid grid-cols-12 gap-2 px-4 py-3 border-b border-gray-200 hover:bg-orange-50 transition items-center">
+                                <div class="col-span-1 text-center font-semibold text-gray-600">4</div>
+                                <div class="col-span-2">
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-800">
+                                        <i class="fas fa-ad mr-1"></i>CM01PT
+                                    </span>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="text" value="000021" class="w-full px-3 py-2 rounded border-2 border-gray-200 bg-gray-50 text-sm" readonly>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="time" value="00:00" step="1" class="w-full px-3 py-2 rounded border-2 border-gray-300 text-sm">
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="number" placeholder="180" class="w-full px-3 py-2 rounded border-2 border-blue-300 focus:border-blue-500 text-sm font-semibold" min="0">
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="text" value="-" class="w-full px-3 py-2 rounded border-2 border-gray-200 bg-gray-50 text-sm text-center" readonly>
+                                </div>
+                                <div class="col-span-1 text-center">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm" title="詳細">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 本編3 -->
+                            <div class="grid grid-cols-12 gap-2 px-4 py-3 border-b border-gray-200 hover:bg-blue-50 transition items-center">
+                                <div class="col-span-1 text-center font-semibold text-gray-600">5</div>
+                                <div class="col-span-2">
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">
+                                        <i class="fas fa-film mr-1"></i>本編3
+                                    </span>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="text" value="000030" class="w-full px-3 py-2 rounded border-2 border-gray-200 bg-gray-50 text-sm" readonly>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="time" value="00:00" step="1" class="w-full px-3 py-2 rounded border-2 border-gray-300 text-sm">
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="number" placeholder="90" class="w-full px-3 py-2 rounded border-2 border-blue-300 focus:border-blue-500 text-sm font-semibold" min="0">
+                                </div>
+                                <div class="col-span-2">
+                                    <select class="w-full px-3 py-2 rounded border-2 border-gray-300 text-sm">
+                                        <option value="収録" selected>収録</option>
+                                        <option value="生">生</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-1 text-center">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm" title="詳細">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- CM02PT -->
+                            <div class="grid grid-cols-12 gap-2 px-4 py-3 border-b border-gray-200 hover:bg-orange-50 transition items-center">
+                                <div class="col-span-1 text-center font-semibold text-gray-600">6</div>
+                                <div class="col-span-2">
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-800">
+                                        <i class="fas fa-ad mr-1"></i>CM02PT
+                                    </span>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="text" value="000031" class="w-full px-3 py-2 rounded border-2 border-gray-200 bg-gray-50 text-sm" readonly>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="time" value="00:00" step="1" class="w-full px-3 py-2 rounded border-2 border-gray-300 text-sm">
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="number" placeholder="180" class="w-full px-3 py-2 rounded border-2 border-blue-300 focus:border-blue-500 text-sm font-semibold" min="0">
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="text" value="-" class="w-full px-3 py-2 rounded border-2 border-gray-200 bg-gray-50 text-sm text-center" readonly>
+                                </div>
+                                <div class="col-span-1 text-center">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm" title="詳細">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 本編4 -->
+                            <div class="grid grid-cols-12 gap-2 px-4 py-3 border-b border-gray-200 hover:bg-blue-50 transition items-center">
+                                <div class="col-span-1 text-center font-semibold text-gray-600">7</div>
+                                <div class="col-span-2">
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">
+                                        <i class="fas fa-film mr-1"></i>本編4
+                                    </span>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="text" value="000040" class="w-full px-3 py-2 rounded border-2 border-gray-200 bg-gray-50 text-sm" readonly>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="time" value="00:00" step="1" class="w-full px-3 py-2 rounded border-2 border-gray-300 text-sm">
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="number" placeholder="90" class="w-full px-3 py-2 rounded border-2 border-blue-300 focus:border-blue-500 text-sm font-semibold" min="0">
+                                </div>
+                                <div class="col-span-2">
+                                    <select class="w-full px-3 py-2 rounded border-2 border-gray-300 text-sm">
+                                        <option value="収録" selected>収録</option>
+                                        <option value="生">生</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-1 text-center">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm" title="詳細">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- CM03PT -->
+                            <div class="grid grid-cols-12 gap-2 px-4 py-3 border-b border-gray-200 hover:bg-orange-50 transition items-center">
+                                <div class="col-span-1 text-center font-semibold text-gray-600">8</div>
+                                <div class="col-span-2">
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-800">
+                                        <i class="fas fa-ad mr-1"></i>CM03PT
+                                    </span>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="text" value="000041" class="w-full px-3 py-2 rounded border-2 border-gray-200 bg-gray-50 text-sm" readonly>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="time" value="00:00" step="1" class="w-full px-3 py-2 rounded border-2 border-gray-300 text-sm">
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="number" placeholder="180" class="w-full px-3 py-2 rounded border-2 border-blue-300 focus:border-blue-500 text-sm font-semibold" min="0">
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="text" value="-" class="w-full px-3 py-2 rounded border-2 border-gray-200 bg-gray-50 text-sm text-center" readonly>
+                                </div>
+                                <div class="col-span-1 text-center">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm" title="詳細">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 本編5 -->
+                            <div class="grid grid-cols-12 gap-2 px-4 py-3 border-b border-gray-200 hover:bg-blue-50 transition items-center">
+                                <div class="col-span-1 text-center font-semibold text-gray-600">9</div>
+                                <div class="col-span-2">
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">
+                                        <i class="fas fa-film mr-1"></i>本編5
+                                    </span>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="text" value="000050" class="w-full px-3 py-2 rounded border-2 border-gray-200 bg-gray-50 text-sm" readonly>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="time" value="00:00" step="1" class="w-full px-3 py-2 rounded border-2 border-gray-300 text-sm">
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="number" placeholder="90" class="w-full px-3 py-2 rounded border-2 border-blue-300 focus:border-blue-500 text-sm font-semibold" min="0">
+                                </div>
+                                <div class="col-span-2">
+                                    <select class="w-full px-3 py-2 rounded border-2 border-gray-300 text-sm">
+                                        <option value="収録" selected>収録</option>
+                                        <option value="生">生</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-1 text-center">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm" title="詳細">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- ED -->
+                            <div class="grid grid-cols-12 gap-2 px-4 py-3 border-b border-gray-200 hover:bg-blue-50 transition items-center">
+                                <div class="col-span-1 text-center font-semibold text-gray-600">10</div>
+                                <div class="col-span-2">
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">
+                                        <i class="fas fa-stop-circle mr-1"></i>ED
+                                    </span>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="text" value="000055" class="w-full px-3 py-2 rounded border-2 border-gray-200 bg-gray-50 text-sm" readonly>
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="time" value="00:00" step="1" class="w-full px-3 py-2 rounded border-2 border-gray-300 text-sm">
+                                </div>
+                                <div class="col-span-2">
+                                    <input type="number" placeholder="30" class="w-full px-3 py-2 rounded border-2 border-blue-300 focus:border-blue-500 text-sm font-semibold" min="0">
+                                </div>
+                                <div class="col-span-2">
+                                    <select class="w-full px-3 py-2 rounded border-2 border-gray-300 text-sm">
+                                        <option value="収録" selected>収録</option>
+                                        <option value="生">生</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-1 text-center">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm" title="詳細">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 操作ボタンと合計時間表示 -->
+                    <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <!-- 操作ボタン群 -->
+                        <div class="bg-white rounded-lg shadow-md p-6 border-2 border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                                <i class="fas fa-tools text-blue-600 mr-2"></i>操作メニュー
+                            </h3>
+                            <div class="space-y-3">
+                                <button id="time-check" class="w-full px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg font-semibold hover:from-green-600 hover:to-emerald-700 transition shadow-md flex items-center justify-center">
+                                    <i class="fas fa-check-circle mr-2"></i>時刻計算チェック
+                                </button>
+                                <button id="super-input" class="w-full px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-600 text-white rounded-lg font-semibold hover:from-purple-600 hover:to-pink-700 transition shadow-md flex items-center justify-center">
+                                    <i class="fas fa-text-width mr-2"></i>汎用スーパー入力
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 合計時間表示 -->
+                        <div class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg shadow-lg p-6">
+                            <div class="flex flex-col h-full justify-between text-white">
+                                <div class="flex items-center mb-4">
+                                    <i class="fas fa-clock text-3xl mr-4"></i>
+                                    <div>
+                                        <p class="text-sm opacity-90">合計時間</p>
+                                        <p class="text-3xl font-bold" id="total-duration-display">00:00:00</p>
+                                    </div>
+                                </div>
+                                <button id="calculate-total" class="w-full px-6 py-3 bg-white text-blue-600 rounded-lg font-semibold hover:bg-blue-50 transition shadow-md flex items-center justify-center">
+                                    <i class="fas fa-calculator mr-2"></i>再計算
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- チェック結果表示エリア -->
+                    <div id="check-result" class="mt-4 hidden">
+                        <!-- チェック結果がここに表示されます -->
+                    </div>
+
+                    <!-- ナビゲーションボタン -->
+                    <div class="flex justify-between mt-8">
+                        <button class="prev-button px-8 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition">
+                            <i class="fas fa-arrow-left mr-2"></i>前へ
+                        </button>
+                        <button class="next-button px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition shadow-md">
+                            次へ <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- プレビュータブ -->
+                <div id="tab-preview" class="tab-content hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">入力内容のプレビュー</h2>
+                        <p class="text-gray-600">入力した内容を確認してください</p>
+                    </div>
+
+                    <!-- キューシートダミー表示 -->
+                    <div class="mb-6 bg-white rounded-lg shadow-md p-6 border-2 border-gray-300">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-file-alt text-blue-600 mr-3"></i>キューシート概要
+                        </h3>
+                        <div class="bg-gray-50 p-4 rounded border-2 border-gray-200 overflow-x-auto">
+                            <img src="https://page.gensparksite.com/v1/base64_upload/25bb3a30a0653797adcec72c22be828b" 
+                                 alt="キューシート" 
+                                 class="w-full max-w-4xl mx-auto"
+                                 style="min-width: 600px;">
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2 text-center">※ 実際は入力された情報を基に自動生成されます</p>
+                    </div>
+
+                    <div id="preview-content" class="space-y-6">
+                        <!-- プレビュー内容がここに表示されます -->
+                    </div>
+
+                    <!-- ナビゲーションボタン -->
+                    <div class="flex justify-between mt-8">
+                        <button class="prev-button px-8 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition">
+                            <i class="fas fa-arrow-left mr-2"></i>前へ
+                        </button>
+                        <button id="submit-button" class="px-8 py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition shadow-md">
+                            <i class="fas fa-paper-plane mr-2"></i>送信
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 送信確認モーダル -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 animate-fadeIn">
+            <div class="p-6 border-b border-gray-200">
+                <h3 class="text-xl font-bold text-gray-800">キューシート送信確認</h3>
+            </div>
+            <div class="p-6">
+                <p class="text-gray-600 mb-4">入力したキューシート情報を送信します。よろしいですか?</p>
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+                    <div class="flex items-start">
+                        <i class="fas fa-exclamation-triangle text-yellow-400 mt-1 mr-3"></i>
+                        <div>
+                            <p class="text-sm text-yellow-700 font-semibold">送信後の変更について</p>
+                            <p class="text-sm text-yellow-600 mt-1">送信後の内容変更は制限される場合があります。内容をよく確認してから送信してください。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 bg-gray-50 rounded-b-xl flex justify-end space-x-4">
+                <button id="cancel-submit" class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition">
+                    キャンセル
+                </button>
+                <button id="confirm-submit" class="px-6 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition">
+                    送信する
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成功メッセージモーダル -->
+    <div id="success-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4">
+            <div class="p-8 text-center">
+                <div class="mb-4">
+                    <i class="fas fa-check-circle text-6xl text-green-500"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">送信完了</h3>
+                <p class="text-gray-600 mb-6">キューシート情報が正常に送信されました</p>
+                <button id="close-success" class="px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition w-full">
+                    閉じる
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 汎用スーパー入力モーダル -->
+    <div id="super-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden overflow-y-auto">
+        <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full mx-4 my-8">
+            <div class="p-6 border-b border-gray-200 bg-gradient-to-r from-purple-500 to-pink-600">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-2xl font-bold text-white flex items-center">
+                        <i class="fas fa-text-width mr-3"></i>汎用スーパー入力
+                    </h3>
+                    <button id="close-super-modal" class="text-white hover:text-gray-200 text-2xl">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6 max-h-96 overflow-y-auto">
+                <p class="text-gray-600 mb-4">各ブロックに表示するスーパー（テロップ）情報を入力してください</p>
+                
+                <!-- スーパー入力テーブル -->
+                <div class="bg-white rounded-lg border-2 border-gray-200 overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-gradient-to-r from-purple-100 to-pink-100">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">ブロック</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">タイムコード</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">スーパー内容</th>
+                                <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="super-entries">
+                            <!-- スーパーエントリーがここに追加されます -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <button id="add-super-entry" class="mt-4 px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition">
+                    <i class="fas fa-plus mr-2"></i>スーパー追加
+                </button>
+            </div>
+            <div class="p-6 bg-gray-50 rounded-b-xl flex justify-end space-x-4">
+                <button id="cancel-super" class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition">
+                    キャンセル
+                </button>
+                <button id="save-super" class="px-6 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition">
+                    保存
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
